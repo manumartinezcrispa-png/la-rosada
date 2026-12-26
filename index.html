@@ -118,7 +118,7 @@ dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
 <script>
 window.LRstart=LR=>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const CAT=['Equipamiento','Obra y arreglos','Limpieza','Servicios','Impuestos y comisiones','Otros'],MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const CAT=['Equipamiento','Obra y arreglos','Limpieza','Servicios','Traslados','Impuestos y comisiones','Otros'],MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),D=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)},add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const hoy=()=>iso(new Date()),fc=s=>{const d=D(s);return DIA[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)},nn=x=>+x||0;
 const usd=(n,k=0)=>(n<0?'−':'')+'US$ '+Math.abs(n).toLocaleString('es-AR',{minimumFractionDigits:k,maximumFractionDigits:k}),ars=n=>'$ '+n.toLocaleString('es-AR',{maximumFractionDigits:0});
