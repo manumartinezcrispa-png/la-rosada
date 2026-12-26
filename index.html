@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8"><title>La Rosada</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f4b8ae"><meta name="apple-mobile-web-app-title" content="La Rosada"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f4b8ae"><meta name="apple-mobile-web-app-title" content="La Rosada"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -38,7 +38,7 @@ main{padding-block:28px 72px}.tit{display:flex;flex-wrap:wrap;gap:12px;align-ite
 </style>
 <header><img id="casa" alt="Frente de La Rosada, con su galería de madera"><div class="w cab"><div><h1>La Rosada</h1><p id="ahora"></p></div>
 <svg viewBox="0 0 420 150" aria-hidden="true"><path d="M-40 150Q50 50 120 82T240 58T420 84Q900 40 1400 90V150Z" fill="#8fb39c"/><path d="M-90 150Q70 88 190 114T420 104Q900 90 1400 120V150Z" fill="#4c8467"/><path d="M292 66h16V36h-16z" fill="#a4442f"/><path d="M196 84L268 48L340 84Z" fill="#1f5a43"/><path d="M210 84h116v24H210z" fill="#fdeeeb"/><path d="M226 90h18v14h-18zM258 90h18v14h-18zM290 90h18v14h-18z" fill="#17382b"/><path d="M160 112L268 84L376 112Z" fill="#b8321a"/><path d="M176 112h184v34H176z" fill="#f9d9d2"/><path d="M176 112h8v34h-8zM264 112h8v34h-8zM352 112h8v34h-8z" fill="#7d2a18"/><path d="M200 120h42v26h-42z" fill="#17382b"/><path d="M288 120h46v16h-46z" fill="#17382b"/><path d="M-90 150Q-40 143 0 143H1400V150Z" fill="#2f6b50"/><path d="M60 146V84M60 84l-17 34h34zM60 66l-13 28h26z" fill="#1f5a43" stroke="#1f5a43" stroke-width="4"/><path d="M104 146V104M104 88l-15 34h30z" fill="#2f6b50" stroke="#2f6b50" stroke-width="4"/></svg></div></header>
-<main class="w" id="llave"><form id="fl"><h2>Entrar</h2><p class="mut">Esta página es para los socios de la casa.</p><label>Clave<input id="l-c" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><label class="chk"><input id="l-r" type="checkbox" checked>Recordar en este dispositivo</label><p id="l-e" role="alert" style="color:var(--rojo);font-weight:600" hidden></p><button class="pri" id="l-b">Entrar</button></form></main>
+<main class="w" id="llave"><form id="fl"><h2>Entrar</h2><p class="mut">Para entrar directo, abrí el link completo que te pasó Manuel. Si no lo tenés, usá la clave.</p><label>Clave<input id="l-c" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><label class="chk"><input id="l-r" type="checkbox" checked>Recordar en este dispositivo</label><p id="l-e" role="alert" style="color:var(--rojo);font-weight:600" hidden></p><button class="pri" id="l-b">Entrar</button></form></main>
 <nav><div class="w"><a href="#calendario">Calendario</a><a href="#rendimiento">Rendimiento</a><a href="#gastos">Gastos</a></div></nav>
 <main class="w">
 <p id="aviso" class="mut" role="status" hidden></p>
@@ -172,7 +172,7 @@ function gastos(){
 }
 const nombres=()=>[...new Set([...S.map(s=>s.nombre),...G.map(g=>g.quien)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
 const pinta=()=>{calendario();rendimiento();gastos()};
-function ver(){const v=['calendario','rendimiento','gastos'].find(x=>'#'+x===location.hash)||'calendario';for(const x of['calendario','rendimiento','gastos'])$('v-'+x).hidden=x!==v;document.body.classList.toggle('cal-on',v==='calendario');document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function ver(){const v=['calendario','rendimiento','gastos'].find(x=>location.hash.startsWith('#'+x))||'calendario';for(const x of['calendario','rendimiento','gastos'])$('v-'+x).hidden=x!==v;document.body.classList.toggle('cal-on',v==='calendario');document.querySelectorAll('nav a').forEach(a=>a.hash.startsWith('#'+v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 let tt;function toast(x,f){$('toast').firstChild.textContent=x;$('toast').lastChild.hidden=!f;$('toast').lastChild.onclick=()=>{$('toast').hidden=true;f?.()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)}
 const NO='No se guardó. Para cargar datos tenés que entrar con tu cuenta de Claude y estar invitado como Editor.';
 async function poner(c,id,d){if(!db)throw 0;await db.doc(c+'/'+id).set(d)}
@@ -229,6 +229,8 @@ const abrir=(k,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.s
 async function entrar(raw){
   const v=await vault(),k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),D=JSON.parse(new TextDecoder().decode(await abrir(k,U(v.datos)))),F={};
   const col=c=>({onSnapshot:f=>f({docs:D[c].map(d=>({id:d.id,data:()=>d}))})});
+  const kk=B(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');document.querySelectorAll('nav a').forEach(a=>a.hash=a.hash.split('&')[0]+'&k='+kk);
+  const vv=['calendario','rendimiento','gastos'].find(x=>location.hash.startsWith('#'+x))||'calendario';history.replaceState(null,'','#'+vv+'&k='+kk);
   document.body.classList.remove('cerrada');$('pie-t').textContent='Datos cargados el '+D.config.datosAt+'.';
   window.LRstart({db:{collection:col,doc:()=>({onSnapshot:f=>f({exists:true,data:()=>D.config})})},foto:n=>F[n]??=fetch('fotos/'+encodeURIComponent(n)+'.enc').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>abrir(k,new Uint8Array(b))).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete F[n];throw e})});
 }
@@ -236,7 +238,8 @@ const G={get:()=>{try{return localStorage.getItem('lr-llave')}catch{return null}
 $('fl').onsubmit=async e=>{e.preventDefault();const b=$('l-b'),E=$('l-e');E.hidden=true;b.disabled=true;b.textContent='Abriendo…';
   try{const v=await vault(),m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('l-c').value.trim().toLowerCase()),'PBKDF2',false,['deriveBits']),raw=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:U(v.salt),iterations:v.it},m,256);await entrar(raw);if($('l-r').checked)G.set(B(raw));$('l-c').value=''}
   catch(x){E.textContent=x?.name==='OperationError'?'La clave no es correcta.':'No se pudo abrir. Revisá la conexión y probá de nuevo.';E.hidden=false}finally{b.disabled=false;b.textContent='Entrar'}};
-$('salir').onclick=()=>{G.set(null);location.reload()};
-const g=G.get();if(g)entrar(U(g)).catch(x=>{if(x?.name==='OperationError')G.set(null)});
+$('salir').onclick=()=>{G.set(null);location.href=location.pathname};
+const E0=x=>{$('l-e').textContent=x;$('l-e').hidden=false},hk=location.hash.match(/k=([\w-]{43})/),g=hk?hk[1].replace(/-/g,'+').replace(/_/g,'/')+'=':G.get();
+if(g)(async()=>{try{await entrar(U(g));G.set(g)}catch(x){if(x?.name==='OperationError'){if(!hk)G.set(null);E0('Ese link ya no sirve. Pedile a Manuel el nuevo.')}else E0('No se pudo abrir. Revisá la conexión y recargá la página.')}})();
 }
 </script></body></html>
