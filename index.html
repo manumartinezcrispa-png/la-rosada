@@ -145,7 +145,7 @@ function calendario(){
   $('mov').innerHTML=pr.map(d=>{const e=ev[d];return'<li><b>'+(d===t?'Hoy':fc(d))+'</b><span>'+(e.out?'Sale '+quien(e.out)+' a las 11':'')+(e.out&&e.in?'<br>':'')+(e.in?'Entra '+quien(e.in)+' a las 15':'')+'</span>'+(e.out?'<span class="lim">'+(e.in?'Limpiar de 11 a 15':'Limpiar desde las 11')+'</span>':'')+'</li>'}).join('')||'<li><span class="mut" style="grid-column:1/-1">No hay reservas próximas.</span></li>';
   const e=ev[t],oc=rs.find(r=>r.in<=t&&r.out>t),px=rs.find(r=>r.in>t);
   $('ahora').textContent=!listo.reservas?'Cargando reservas…':e?.out&&e?.in?'Hoy sale '+e.out.guest+' y entra '+e.in.guest:e?.in?'Hoy entra '+e.in.guest+', a las 15':e?.out?'Hoy sale '+e.out.guest+', a las 11':oc?'Está '+oc.guest+', hasta el '+fc(oc.out):px?'Libre hasta el '+fc(px.in)+', cuando entra '+px.guest:'Sin reservas próximas';
-  $('rev').textContent=C.airbnbAt?'Reservas de Airbnb revisadas el '+C.airbnbAt+'.':'';
+  $('rev').textContent=C.airbnbAt?'Reservas de Airbnb revisadas el '+C.airbnbAt+'. Las nuevas se suman solas, varias veces por día.':'';
 }
 const fila=(n,v,mx,c)=>'<div class="bar"><span>'+esc(n)+'</span><i class="'+c+'" style="width:'+(mx?v/mx*100:0)+'%"></i><span class="num">'+usd(v)+'</span></div>';
 function suma(f){const o={};G.forEach(g=>{const k=f(g)||'Sin nombre';o[k]=(o[k]||0)+gu(g)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
@@ -238,6 +238,7 @@ const G={get:()=>{try{return localStorage.getItem('lr-llave')}catch{return null}
 $('fl').onsubmit=async e=>{e.preventDefault();const b=$('l-b'),E=$('l-e');E.hidden=true;b.disabled=true;b.textContent='Abriendo…';
   try{const v=await vault(),m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('l-c').value.trim().toLowerCase()),'PBKDF2',false,['deriveBits']),raw=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:U(v.salt),iterations:v.it},m,256);await entrar(raw);if($('l-r').checked)G.set(B(raw));$('l-c').value=''}
   catch(x){E.textContent=x?.name==='OperationError'?'La clave no es correcta.':'No se pudo abrir. Revisá la conexión y probá de nuevo.';E.hidden=false}finally{b.disabled=false;b.textContent='Entrar'}};
+const T0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-T0>9e5&&!document.querySelector('dialog[open]'))location.reload()});
 $('salir').onclick=()=>{G.set(null);location.href=location.pathname};
 const E0=x=>{$('l-e').textContent=x;$('l-e').hidden=false},hk=location.hash.match(/k=([\w-]{43})/),g=hk?hk[1].replace(/-/g,'+').replace(/_/g,'/')+'=':G.get();
 if(g)(async()=>{try{await entrar(U(g));G.set(g)}catch(x){if(x?.name==='OperationError'){if(!hk)G.set(null);E0('Ese link ya no sirve. Pedile a Manuel el nuevo.')}else E0('No se pudo abrir. Revisá la conexión y recargá la página.')}})();
